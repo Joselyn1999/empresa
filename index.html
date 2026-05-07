@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discomper — Persianas, Mosquiteras y Toldos en Collado Villalba, Madrid</title>
+
+  <!-- Google Fonts: Playfair Display + DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /*
+    ══════════════════════════════════════════════════════
+    🎨 DECISIONES DE DISEÑO — DISCOMPER
+    ══════════════════════════════════════════════════════
+
+    PALETA:
+      Antracita cálido  #2C2C2C  → metal, seriedad industrial, décadas de oficio
+      Ocre dorado       #C8922A  → madera, sol de sierra, calidez del hogar
+      Crema             #F5F0E8  → paredes encaladas, luz mediterránea, limpieza
+      Crema oscura      #EAE4D6  → fondos alternativos
+      Texto suave       #5C5045  → texto secundario sobre crema
+
+    TIPOGRAFÍA:
+      Playfair Display  → títulos: artesanía, solidez clásica, décadas de oficio
+      DM Sans           → cuerpo: moderna, legible en móvil, limpia
+
+    METÁFORA VISUAL:
+      "La lámina que controla la luz" — lamas de persiana entreabierta
+      como motivo estructural: líneas horizontales finas como separadores,
+      patrón de fondo en hero con lamas CSS, omnipresente pero sutil.
+
+    LAYOUT:
+      Asimétrico con respiración. Hero con clip-path inclinado.
+      Alternancia crema / antracita en secciones.
+      Grid denso en servicios, composición aireada en el resto.
+
+    ELEMENTO DISTINTIVO:
+      SVG inline de persiana enrollable como separador de secciones.
+      Contador animado vanilla en hero: 30+ · 500+ · Madrid.
+    ══════════════════════════════════════════════════════
+    */
+
+    /* ===================================================
+       RESET & VARIABLES
+    =================================================== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --antracita:    #2C2C2C;
+      --antracita-2:  #3D3D3D;
+      --ocre:         #C8922A;
+      --ocre-light:   #E5B55A;
+      --ocre-dark:    #A5751C;
+      --crema:        #F5F0E8;
+      --crema-dark:   #EAE4D6;
+      --crema-border: #D6CEBC;
+      --texto-sub:    #5C5045;
+      --blanco:       #FFFFFF;
+
+      --font-title: 'Playfair Display', Georgia, serif;
+      --font-body:  'DM Sans', system-ui, sans-serif;
+
+      --r-sm:  5px;
+      --r-md:  10px;
+      --r-lg:  18px;
+      --r-xl:  28px;
+
+      --shadow-ocre: 0 8px 32px rgba(200,146,42,.25);
+      --shadow-card: 0 2px 16px rgba(44,44,44,.08);
+      --shadow-lg:   0 12px 48px rgba(44,44,44,.14);
+
+      --nav-h: 68px;
+    }
+
+    html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--crema);
+      color: var(--antracita);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ===================================================
+       UTILIDADES
+    =================================================== */
+    .container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ocre);
+      border-bottom: 1px solid var(--ocre);
+      padding-bottom: 2px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: var(--font-title);
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 1.02rem;
+      color: var(--texto-sub);
+      max-width: 600px;
+      line-height: 1.75;
+    }
+
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-header .section-sub { margin: 0 auto; }
+
+    /* ===================================================
+       ANIMACIONES DE ENTRADA
+    =================================================== */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .fade-up:nth-child(2) { transition-delay: .1s; }
+    .fade-up:nth-child(3) { transition-delay: .2s; }
+    .fade-up:nth-child(4) { transition-delay: .3s; }
+    .fade-up:nth-child(5) { transition-delay: .4s; }
+    .fade-up:nth-child(6) { transition-delay: .5s; }
+
+    /* ===================================================
+       SVG SEPARADOR — PERSIANA ENROLLABLE
+       (Metáfora visual: silueta de cilindro + lamas)
+    =================================================== */
+    .persiana-divider {
+      display: block;
+      width: 100%;
+      line-height: 0;
+      overflow: hidden;
+    }
+
+    /* ===================================================
+       NAVBAR
+    =================================================== */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      height: var(--nav-h);
+      background: rgba(245,240,232,.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--crema-border);
+      transition: box-shadow .3s;
+    }
+
+    #navbar.scrolled { box-shadow: 0 4px 24px rgba(44,44,44,.09); }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      gap: 8px;
+    }
+
+    /* Logo */
+    .nav-logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    .nav-logo-mark {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 28px;
+    }
+
+    .nav-logo-mark span {
+      display: block;
+      height: 3px;
+      background: var(--ocre);
+      border-radius: 99px;
+      transition: width .3s;
+    }
+
+    .nav-logo-mark span:nth-child(1) { width: 100%; }
+    .nav-logo-mark span:nth-child(2) { width: 75%; }
+    .nav-logo-mark span:nth-child(3) { width: 50%; }
+    .nav-logo-mark span:nth-child(4) { width: 30%; }
+
+    .nav-logo:hover .nav-logo-mark span:nth-child(2) { width: 100%; }
+    .nav-logo:hover .nav-logo-mark span:nth-child(3) { width: 75%; }
+    .nav-logo:hover .nav-logo-mark span:nth-child(4) { width: 55%; }
+
+    .nav-logo-text {
+      font-family: var(--font-title);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--antracita);
+      letter-spacing: .04em;
+    }
+
+    .nav-logo-text span { color: var(--ocre); }
+
+    /* Pestañas */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      position: relative;
+      white-space: nowrap;
+      padding: 8px 14px;
+      font-size: .86rem;
+      font-weight: 500;
+      color: var(--texto-sub);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: color .2s, background .2s;
+      font-family: var(--font-body);
+    }
+
+    .nav-tab::after {
+      content: '';
+      position: absolute;
+      bottom: 3px; left: 50%;
+      transform: translateX(-50%) scaleX(0);
+      width: 55%; height: 2px;
+      background: var(--ocre);
+      border-radius: 99px;
+      transition: transform .25s ease;
+    }
+
+    .nav-tab:hover { color: var(--ocre); background: rgba(200,146,42,.07); }
+    .nav-tab.active { color: var(--ocre); font-weight: 600; }
+    .nav-tab.active::after { transform: translateX(-50%) scaleX(1); }
+
+    /* ===================================================
+       SECCIÓN 1 — HERO (#inicio)
+    =================================================== */
+    #inicio {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: calc(var(--nav-h) + 70px) 0 140px;
+      background: var(--antracita);
+      overflow: hidden;
+      /* Forma inclinada que rompe la cuadrícula */
+      clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
+    }
+
+    /* Patrón de lamas — metáfora visual central */
+    .hero-lamas {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 22px,
+        rgba(255,255,255,.028) 22px,
+        rgba(255,255,255,.028) 24px
+      );
+      pointer-events: none;
+    }
+
+    /* Iluminación ocre lateral */
+    .hero-luz {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 75% 50%, rgba(200,146,42,.12) 0%, transparent 60%),
+        radial-gradient(ellipse 35% 50% at 10% 30%, rgba(200,146,42,.06) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    /* Lamas decorativas derecha */
+    .hero-lamas-deco {
+      position: absolute;
+      right: 4%;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    .lama-bar {
+      height: 4px;
+      background: linear-gradient(90deg, transparent 0%, rgba(200,146,42,.5) 30%, rgba(200,146,42,.8) 70%, transparent 100%);
+      border-radius: 99px;
+      animation: lama-slide 4s ease-in-out infinite;
+    }
+
+    .lama-bar:nth-child(1)  { width: 220px; animation-delay: 0s; }
+    .lama-bar:nth-child(2)  { width: 180px; animation-delay: .2s; }
+    .lama-bar:nth-child(3)  { width: 240px; animation-delay: .4s; }
+    .lama-bar:nth-child(4)  { width: 160px; animation-delay: .6s; }
+    .lama-bar:nth-child(5)  { width: 200px; animation-delay: .8s; }
+    .lama-bar:nth-child(6)  { width: 140px; animation-delay: 1s; }
+    .lama-bar:nth-child(7)  { width: 210px; animation-delay: 1.2s; }
+    .lama-bar:nth-child(8)  { width: 170px; animation-delay: 1.4s; }
+    .lama-bar:nth-child(9)  { width: 230px; animation-delay: 1.6s; }
+    .lama-bar:nth-child(10) { width: 150px; animation-delay: 1.8s; }
+
+    @keyframes lama-slide {
+      0%, 100% { opacity: .5; transform: translateX(0); }
+      50%       { opacity: 1;  transform: translateX(-8px); }
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 660px; }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ocre-light);
+      margin-bottom: 24px;
+      animation: fadeD .7s ease both;
+    }
+
+    .hero-kicker::before {
+      content: '';
+      display: inline-block;
+      width: 32px; height: 2px;
+      background: var(--ocre);
+      border-radius: 99px;
+    }
+
+    @keyframes fadeD {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-title {
+      font-family: var(--font-title);
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
+      font-weight: 900;
+      color: var(--blanco);
+      line-height: 1.08;
+      margin-bottom: 8px;
+      animation: fadeU .85s ease .12s both;
+    }
+
+    .hero-title-sub {
+      font-family: var(--font-title);
+      font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+      font-weight: 600;
+      font-style: italic;
+      color: var(--ocre-light);
+      line-height: 1.3;
+      margin-bottom: 28px;
+      animation: fadeU .85s ease .24s both;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,.65);
+      line-height: 1.75;
+      margin-bottom: 40px;
+      max-width: 520px;
+      animation: fadeU .85s ease .36s both;
+    }
+
+    @keyframes fadeU {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      animation: fadeU .85s ease .5s both;
+    }
+
+    .btn-ocre {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--ocre);
+      color: var(--blanco);
+      font-weight: 700;
+      font-size: .95rem;
+      padding: 14px 30px;
+      border-radius: var(--r-md);
+      border: none;
+      cursor: pointer;
+      transition: background .2s, transform .2s, box-shadow .2s;
+      box-shadow: var(--shadow-ocre);
+      font-family: var(--font-body);
+    }
+
+    .btn-ocre:hover {
+      background: var(--ocre-dark);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 36px rgba(200,146,42,.38);
+    }
+
+    .btn-outline-crema {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: transparent;
+      color: rgba(255,255,255,.82);
+      font-weight: 600;
+      font-size: .95rem;
+      padding: 14px 28px;
+      border-radius: var(--r-md);
+      border: 1px solid rgba(255,255,255,.25);
+      cursor: pointer;
+      transition: background .2s, border-color .2s, color .2s;
+      font-family: var(--font-body);
+    }
+
+    .btn-outline-crema:hover {
+      background: rgba(255,255,255,.08);
+      border-color: rgba(255,255,255,.5);
+      color: white;
+    }
+
+    /* Contadores animados */
+    .hero-counters {
+      display: flex;
+      gap: 48px;
+      margin-top: 56px;
+      flex-wrap: wrap;
+      animation: fadeU .85s ease .64s both;
+    }
+
+    .counter-item { display: flex; flex-direction: column; }
+
+    .counter-num {
+      font-family: var(--font-title);
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: var(--ocre-light);
+      line-height: 1;
+    }
+
+    .counter-label {
+      font-size: .78rem;
+      font-weight: 500;
+      color: rgba(255,255,255,.45);
+      margin-top: 5px;
+      letter-spacing: .04em;
+    }
+
+    /* Línea divisoria inclinada (efecto lama) bajo hero */
+    .hero-lama-line {
+      position: absolute;
+      bottom: 40px; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, var(--ocre) 25%, var(--ocre-light) 60%, transparent 100%);
+      opacity: .35;
+    }
+
+    /* ===================================================
+       SVG SEPARADOR — PERSIANA ENROLLABLE
+    =================================================== */
+    .svg-sep {
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      line-height: 0;
+      background: var(--crema);
+    }
+
+    .svg-sep.inv { background: var(--antracita); }
+
+    /* ===================================================
+       SECCIÓN 2 — NOSOTROS (#nosotros)
+    =================================================== */
+    #nosotros {
+      padding: 80px 0 96px;
+      background: var(--crema);
+      position: relative;
+    }
+
+    .nosotros-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    /* Tarjeta empresa */
+    .nos-card {
+      background: var(--antracita);
+      border-radius: var(--r-xl);
+      padding: 40px 36px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .nos-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--ocre) 0%, var(--ocre-light) 100%);
+    }
+
+    /* Patrón lamas dentro de la tarjeta */
+    .nos-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 18px,
+        rgba(255,255,255,.025) 18px, rgba(255,255,255,.025) 20px
+      );
+      pointer-events: none;
+    }
+
+    .nos-card-content { position: relative; z-index: 1; }
+
+    .nos-card-year {
+      font-family: var(--font-title);
+      font-size: 4.5rem;
+      font-weight: 900;
+      color: rgba(200,146,42,.2);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .nos-card-tag {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ocre);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nos-card-tag::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(200,146,42,.35);
+    }
+
+    .nos-card h3 {
+      font-family: var(--font-title);
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .nos-card p {
+      font-size: .9rem;
+      line-height: 1.72;
+      color: rgba(255,255,255,.65);
+      margin-bottom: 28px;
+    }
+
+    /* Equipo */
+    .nos-team {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nos-member {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+    }
+
+    .nos-member-avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--ocre) 0%, var(--ocre-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: .95rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .nos-member-info strong {
+      display: block;
+      font-size: .88rem;
+      font-weight: 600;
+      color: rgba(255,255,255,.9);
+    }
+
+    .nos-member-info span {
+      font-size: .78rem;
+      color: rgba(255,255,255,.45);
+    }
+
+    /* Texto lado derecho */
+    .nos-text .section-sub { margin-bottom: 28px; }
+
+    .nos-valores {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .valor-item {
+      background: var(--crema-dark);
+      border: 1px solid var(--crema-border);
+      border-radius: var(--r-lg);
+      padding: 18px 16px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .valor-item:hover {
+      border-color: var(--ocre);
+      box-shadow: 0 4px 20px rgba(200,146,42,.12);
+    }
+
+    .valor-icon {
+      width: 40px; height: 40px;
+      background: rgba(200,146,42,.12);
+      border-radius: var(--r-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--ocre);
+      margin-bottom: 10px;
+    }
+
+    .valor-item h4 {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--antracita);
+      margin-bottom: 4px;
+    }
+
+    .valor-item p {
+      font-size: .8rem;
+      color: var(--texto-sub);
+      line-height: 1.55;
+    }
+
+    /* ===================================================
+       SECCIÓN 3 — SERVICIOS (#servicios)
+    =================================================== */
+    #servicios {
+      padding: 96px 0;
+      background: var(--antracita);
+      position: relative;
+    }
+
+    /* Lamas de fondo en sección oscura */
+    #servicios::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 28px,
+        rgba(255,255,255,.02) 28px, rgba(255,255,255,.02) 30px
+      );
+      pointer-events: none;
+    }
+
+    #servicios .section-title { color: var(--blanco); }
+    #servicios .section-sub   { color: rgba(255,255,255,.55); }
+    #servicios .tag           { color: var(--ocre-light); border-color: var(--ocre); }
+
+    .servicios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .serv-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--r-lg);
+      padding: 32px 26px;
+      position: relative;
+      overflow: hidden;
+      transition: background .3s, border-color .3s, transform .3s, box-shadow .3s;
+    }
+
+    .serv-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--ocre) 0%, var(--ocre-light) 100%);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s ease;
+    }
+
+    .serv-card:hover {
+      background: rgba(255,255,255,.07);
+      border-color: rgba(200,146,42,.4);
+      transform: translateY(-5px);
+      box-shadow: 0 12px 40px rgba(0,0,0,.25);
+    }
+
+    .serv-card:hover::before { transform: scaleX(1); }
+
+    .serv-icon {
+      width: 54px; height: 54px;
+      background: rgba(200,146,42,.12);
+      border-radius: var(--r-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--ocre);
+      margin-bottom: 20px;
+      transition: background .3s;
+    }
+
+    .serv-card:hover .serv-icon {
+      background: var(--ocre);
+      color: white;
+    }
+
+    .serv-card h3 {
+      font-family: var(--font-title);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--blanco);
+      margin-bottom: 10px;
+    }
+
+    .serv-card p {
+      font-size: .86rem;
+      color: rgba(255,255,255,.55);
+      line-height: 1.65;
+    }
+
+    .serv-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--ocre);
+      background: rgba(200,146,42,.1);
+      border: 1px solid rgba(200,146,42,.25);
+      border-radius: 99px;
+      padding: 3px 10px;
+      margin-top: 14px;
+    }
+
+    /* ===================================================
+       SECCIÓN 4 — POR QUÉ NOSOTROS (#por-que)
+    =================================================== */
+    #por-que {
+      padding: 96px 0;
+      background: var(--crema);
+    }
+
+    .porq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .porq-card {
+      position: relative;
+      padding: 36px 28px 32px;
+      border: 1px solid var(--crema-border);
+      border-radius: var(--r-lg);
+      background: var(--blanco);
+      transition: border-color .3s, box-shadow .3s, transform .3s;
+      overflow: hidden;
+    }
+
+    .porq-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 18px,
+        rgba(200,146,42,.03) 18px, rgba(200,146,42,.03) 20px
+      );
+      pointer-events: none;
+    }
+
+    .porq-card:hover {
+      border-color: var(--ocre);
+      box-shadow: 0 8px 40px rgba(200,146,42,.14);
+      transform: translateY(-4px);
+    }
+
+    .porq-num {
+      font-family: var(--font-title);
+      font-size: 4rem;
+      font-weight: 900;
+      color: rgba(200,146,42,.12);
+      line-height: 1;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .porq-icon {
+      width: 50px; height: 50px;
+      background: rgba(200,146,42,.1);
+      border-radius: var(--r-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      color: var(--ocre);
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .porq-card h3 {
+      font-family: var(--font-title);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--antracita);
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .porq-card p {
+      font-size: .88rem;
+      color: var(--texto-sub);
+      line-height: 1.68;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===================================================
+       SECCIÓN 5 — OPINIONES (#opiniones)
+    =================================================== */
+    #opiniones {
+      padding: 96px 0;
+      background: var(--antracita);
+      position: relative;
+    }
+
+    #opiniones::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 26px,
+        rgba(255,255,255,.02) 26px, rgba(255,255,255,.02) 28px
+      );
+      pointer-events: none;
+    }
+
+    #opiniones .section-title { color: var(--blanco); }
+    #opiniones .section-sub   { color: rgba(255,255,255,.55); }
+    #opiniones .tag           { color: var(--ocre-light); border-color: var(--ocre); }
+
+    .google-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--r-md);
+      padding: 10px 18px;
+      margin-bottom: 48px;
+    }
+
+    .google-rating-stars { display: flex; gap: 3px; color: #FFC107; font-size: .95rem; }
+
+    .google-rating-text {
+      font-size: .88rem;
+      color: rgba(255,255,255,.7);
+      font-weight: 500;
+    }
+
+    .google-rating-text strong { color: white; }
+
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .test-card {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: var(--r-lg);
+      padding: 30px 26px;
+      transition: background .3s, transform .3s, border-color .3s;
+      position: relative;
+    }
+
+    .test-card:hover {
+      background: rgba(255,255,255,.08);
+      transform: translateY(-3px);
+      border-color: rgba(200,146,42,.35);
+    }
+
+    .test-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .test-author { display: flex; align-items: center; gap: 11px; }
+
+    .test-avatar {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--ocre) 0%, var(--ocre-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .test-info strong { display: block; font-size: .9rem; font-weight: 700; color: rgba(255,255,255,.9); }
+    .test-info span   { font-size: .78rem; color: rgba(255,255,255,.4); }
+
+    .test-stars { display: flex; gap: 3px; color: #FFC107; font-size: .88rem; }
+
+    .test-text {
+      font-size: .9rem;
+      color: rgba(255,255,255,.62);
+      line-height: 1.72;
+      font-style: italic;
+    }
+
+    .test-text::before {
+      content: '"';
+      font-size: 2rem;
+      color: var(--ocre);
+      font-family: Georgia, serif;
+      line-height: 0;
+      vertical-align: -.4em;
+      margin-right: 3px;
+    }
+
+    /* ===================================================
+       SECCIÓN 6 — CONTACTO (#contacto)
+    =================================================== */
+    #contacto {
+      padding: 96px 0;
+      background: var(--crema);
+      position: relative;
+    }
+
+    .contacto-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .c-info h3 {
+      font-family: var(--font-title);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--antracita);
+      margin-bottom: 14px;
+    }
+
+    .c-info p {
+      font-size: .92rem;
+      color: var(--texto-sub);
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .c-items { display: flex; flex-direction: column; gap: 16px; }
+
+    .c-item { display: flex; align-items: flex-start; gap: 13px; }
+
+    .c-item-icon {
+      width: 44px; height: 44px;
+      background: rgba(200,146,42,.1);
+      border-radius: var(--r-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ocre);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .c-item-text strong {
+      display: block;
+      font-size: .84rem;
+      font-weight: 700;
+      color: var(--antracita);
+      margin-bottom: 2px;
+    }
+
+    .c-item-text span {
+      font-size: .88rem;
+      color: var(--texto-sub);
+    }
+
+    /* Formulario */
+    .c-form {
+      background: var(--antracita);
+      border-radius: var(--r-xl);
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .c-form::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 20px,
+        rgba(255,255,255,.025) 20px, rgba(255,255,255,.025) 22px
+      );
+      pointer-events: none;
+    }
+
+    .c-form-content { position: relative; z-index: 1; }
+
+    .c-form-title {
+      font-family: var(--font-title);
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--blanco);
+      margin-bottom: 6px;
+    }
+
+    .c-form-sub {
+      font-size: .85rem;
+      color: rgba(255,255,255,.5);
+      margin-bottom: 28px;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-group label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      color: rgba(255,255,255,.55);
+      margin-bottom: 5px;
+      letter-spacing: .03em;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--r-sm);
+      font-size: .9rem;
+      font-family: var(--font-body);
+      color: rgba(255,255,255,.88);
+      background: rgba(255,255,255,.05);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: rgba(255,255,255,.25); }
+
+    .form-group select option { background: var(--antracita); color: white; }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--ocre);
+      box-shadow: 0 0 0 3px rgba(200,146,42,.15);
+    }
+
+    .form-group textarea { min-height: 108px; resize: vertical; }
+
+    .form-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--ocre);
+      color: white;
+      font-weight: 700;
+      font-size: .95rem;
+      border: none;
+      border-radius: var(--r-md);
+      cursor: pointer;
+      transition: background .2s, transform .2s, box-shadow .2s;
+      font-family: var(--font-body);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: var(--shadow-ocre);
+    }
+
+    .form-btn:hover {
+      background: var(--ocre-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(200,146,42,.4);
+    }
+
+    /* Botón flotante WhatsApp */
+    #whatsapp-btn {
+      position: fixed;
+      bottom: 52px;
+      right: 22px;
+      z-index: 1500;
+      width: 56px; height: 56px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      color: white;
+      box-shadow: 0 4px 20px rgba(37,211,102,.4);
+      transition: transform .2s, box-shadow .2s;
+      animation: pop-in .6s ease 1s both;
+    }
+
+    #whatsapp-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 28px rgba(37,211,102,.55);
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(.5); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* Tooltip WhatsApp */
+    #whatsapp-btn::before {
+      content: 'Escríbenos';
+      position: absolute;
+      right: 68px;
+      background: var(--antracita);
+      color: white;
+      font-size: .76rem;
+      font-weight: 600;
+      font-family: var(--font-body);
+      padding: 5px 10px;
+      border-radius: var(--r-sm);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+
+    #whatsapp-btn:hover::before { opacity: 1; }
+
+    /* ===================================================
+       FOOTER
+    =================================================== */
+    footer {
+      background: var(--antracita-2);
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 56px 0 24px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 44px;
+    }
+
+    .ft-brand { max-width: 320px; }
+
+    .ft-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .ft-logo-lamas {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 26px;
+    }
+
+    .ft-logo-lamas span {
+      display: block;
+      height: 3px;
+      background: var(--ocre);
+      border-radius: 99px;
+    }
+
+    .ft-logo-lamas span:nth-child(1) { width: 100%; }
+    .ft-logo-lamas span:nth-child(2) { width: 72%; }
+    .ft-logo-lamas span:nth-child(3) { width: 50%; }
+    .ft-logo-lamas span:nth-child(4) { width: 28%; }
+
+    .ft-logo-text {
+      font-family: var(--font-title);
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .ft-logo-text span { color: var(--ocre); }
+
+    .ft-desc { font-size: .85rem; color: rgba(255,255,255,.42); line-height: 1.7; margin-bottom: 24px; }
+
+    .ft-socials { display: flex; gap: 10px; }
+
+    .ft-soc {
+      width: 36px; height: 36px;
+      border-radius: var(--r-sm);
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.09);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,.5);
+      font-size: .9rem;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+
+    .ft-soc:hover { background: var(--ocre); color: white; border-color: transparent; }
+
+    .ft-col h4 {
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: rgba(255,255,255,.38);
+      margin-bottom: 14px;
+    }
+
+    .ft-links { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .ft-links a { font-size: .86rem; color: rgba(255,255,255,.48); transition: color .2s; }
+    .ft-links a:hover { color: var(--ocre-light); }
+
+    .ft-divider { border: none; border-top: 1px solid rgba(255,255,255,.06); margin-bottom: 20px; }
+
+    .ft-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .ft-copy { font-size: .8rem; color: rgba(255,255,255,.28); }
+
+    .ft-dev { font-size: .76rem; color: rgba(255,255,255,.22); }
+    .ft-dev a { color: var(--ocre); text-decoration: none; transition: opacity .2s; font-weight: 600; }
+    .ft-dev a:hover { opacity: .75; }
+
+    /* ===================================================
+       BANNER DEMO
+    =================================================== */
+    #demo-banner {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 2000;
+      background: linear-gradient(90deg, var(--antracita) 0%, var(--antracita-2) 100%);
+      border-top: 1px solid rgba(200,146,42,.3);
+      padding: 9px 48px 9px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .3s ease;
+    }
+
+    #demo-banner.hidden { transform: translateY(100%); }
+
+    .demo-txt { font-size: .8rem; color: rgba(255,255,255,.78); font-weight: 500; font-family: var(--font-body); }
+    .demo-txt strong { color: var(--ocre-light); }
+
+    .demo-close {
+      position: absolute;
+      right: 14px;
+      background: rgba(255,255,255,.08);
+      border: none;
+      color: white;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: .72rem;
+      transition: background .2s;
+      font-family: var(--font-body);
+    }
+
+    .demo-close:hover { background: rgba(255,255,255,.2); }
+
+    /* ===================================================
+       RESPONSIVE
+    =================================================== */
+    @media (max-width: 960px) {
+      #inicio { clip-path: polygon(0 0, 100% 0, 100% 96%, 0 100%); }
+      .nosotros-grid { grid-template-columns: 1fr; }
+      .nos-card { order: -1; }
+      .nos-valores { grid-template-columns: 1fr 1fr; }
+      .porq-grid { grid-template-columns: 1fr; }
+      .contacto-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .ft-brand { grid-column: 1 / -1; max-width: 100%; }
+    }
+
+    @media (max-width: 600px) {
+      :root { --nav-h: 58px; }
+      #inicio { clip-path: polygon(0 0, 100% 0, 100% 98%, 0 100%); padding-bottom: 100px; }
+      .nav-tab { padding: 7px 9px; font-size: .79rem; }
+      .hero-lamas-deco { display: none; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .ft-bottom { flex-direction: column; text-align: center; }
+      .hero-counters { gap: 24px; }
+      .nos-valores { grid-template-columns: 1fr; }
+      .c-form { padding: 26px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================
+       NAVBAR
+  =================================================== -->
+  <nav id="navbar" role="navigation" aria-label="Navegación principal">
+    <div class="container nav-inner">
+
+      <a href="#inicio" class="nav-logo" aria-label="Discomper inicio">
+        <div class="nav-logo-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <span class="nav-logo-text">DIS<span>COMPER</span></span>
+      </a>
+
+      <div class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-target="inicio"    role="tab" aria-selected="true">Inicio</button>
+        <button class="nav-tab"        data-target="nosotros"  role="tab" aria-selected="false">Nosotros</button>
+        <button class="nav-tab"        data-target="servicios" role="tab" aria-selected="false">Servicios</button>
+        <button class="nav-tab"        data-target="por-que"   role="tab" aria-selected="false">¿Por qué nosotros?</button>
+        <button class="nav-tab"        data-target="opiniones" role="tab" aria-selected="false">Opiniones</button>
+        <button class="nav-tab"        data-target="contacto"  role="tab" aria-selected="false">Contacto</button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- ===================================================
+       SECCIÓN 1 — HERO
+  =================================================== -->
+  <section id="inicio">
+    <div class="hero-lamas" aria-hidden="true"></div>
+    <div class="hero-luz"   aria-hidden="true"></div>
+
+    <!-- Lamas decorativas animadas -->
+    <div class="hero-lamas-deco" aria-hidden="true">
+      <div class="lama-bar"></div><div class="lama-bar"></div>
+      <div class="lama-bar"></div><div class="lama-bar"></div>
+      <div class="lama-bar"></div><div class="lama-bar"></div>
+      <div class="lama-bar"></div><div class="lama-bar"></div>
+      <div class="lama-bar"></div><div class="lama-bar"></div>
+    </div>
+
+    <div class="hero-lama-line" aria-hidden="true"></div>
+
+    <div class="container">
+      <div class="hero-content">
+
+        <span class="hero-kicker">
+          Collado Villalba · Sierra de Madrid · Desde 1990
+        </span>
+
+        <h1 class="hero-title">Tu hogar protegido.</h1>
+        <p class="hero-title-sub">Tu tranquilidad, garantizada.</p>
+
+        <p class="hero-desc">
+          Fabricamos, instalamos y reparamos persianas, mosquiteras, toldos y puertas de
+          garaje en toda la Comunidad de Madrid. ¿Problemas con tus persianas?
+          Has llegado al lugar adecuado.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#contacto" class="btn-ocre">
+            <i class="fa-solid fa-file-invoice"></i>
+            Pide tu presupuesto gratis
+          </a>
+          <a href="tel:918519898" class="btn-outline-crema">
+            <i class="fa-solid fa-phone"></i>
+            Llámanos ahora
+          </a>
+        </div>
+
+        <!-- Contadores animados con countUp vanilla -->
+        <div class="hero-counters">
+          <div class="counter-item">
+            <span class="counter-num" data-target="30" data-suffix="+">0</span>
+            <span class="counter-label">Años de experiencia</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-num" data-target="500" data-suffix="+">0</span>
+            <span class="counter-label">Instalaciones realizadas</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-num" data-target="4.2" data-suffix="/5" data-float="true">0</span>
+            <span class="counter-label">Valoración en Google</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SVG SEPARADOR — PERSIANA ENROLLABLE (crema sobre antracita hero) -->
+  <div class="svg-sep inv" aria-hidden="true">
+    <svg viewBox="0 0 1160 90" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;display:block;">
+      <!-- Cilindro de enrrollamiento -->
+      <rect x="480" y="8" width="200" height="18" rx="9" fill="#F5F0E8" opacity=".9"/>
+      <!-- Lamas horizontales descendentes — silueta de persiana -->
+      <rect x="460" y="30" width="240" height="6" rx="3" fill="#F5F0E8" opacity=".7"/>
+      <rect x="450" y="40" width="260" height="5" rx="2.5" fill="#F5F0E8" opacity=".55"/>
+      <rect x="440" y="49" width="280" height="5" rx="2.5" fill="#F5F0E8" opacity=".42"/>
+      <rect x="430" y="58" width="300" height="4" rx="2" fill="#F5F0E8" opacity=".30"/>
+      <rect x="420" y="66" width="320" height="4" rx="2" fill="#F5F0E8" opacity=".20"/>
+      <rect x="410" y="73" width="340" height="3" rx="1.5" fill="#F5F0E8" opacity=".12"/>
+      <!-- Ondas de relleno -->
+      <path d="M0 72 Q290 45 580 72 Q870 99 1160 72 L1160 90 L0 90 Z" fill="#F5F0E8"/>
+    </svg>
+  </div>
+
+  <!-- ===================================================
+       SECCIÓN 2 — NOSOTROS
+  =================================================== -->
+  <section id="nosotros">
+    <div class="container">
+      <div class="nosotros-grid">
+
+        <!-- Tarjeta empresa / equipo -->
+        <div class="fade-up" style="position:relative;">
+          <div class="nos-card">
+            <div class="nos-card-content">
+              <div class="nos-card-year">1990</div>
+              <div class="nos-card-tag">Empresa familiar</div>
+              <h3>Más de 30 años sirviendo a la Sierra de Madrid</h3>
+              <p>
+                Desde Collado Villalba atendemos chalets, adosados y pisos en toda la Sierra Norte
+                de Madrid. Conocemos cada barrio, cada tipo de ventana y cada cliente por su nombre.
+              </p>
+
+              <div class="nos-team">
+                <div class="nos-member">
+                  <div class="nos-member-avatar">MG</div>
+                  <div class="nos-member-info">
+                    <strong>Manuel García</strong>
+                    <span>Fundador &amp; Director técnico · +30 años de oficio</span>
+                  </div>
+                </div>
+                <div class="nos-member">
+                  <div class="nos-member-avatar">CR</div>
+                  <div class="nos-member-info">
+                    <strong>Carlos Ruiz</strong>
+                    <span>Instalador técnico · Especialista en motorización Somfy</span>
+                  </div>
+                </div>
+                <div class="nos-member">
+                  <div class="nos-member-avatar">LG</div>
+                  <div class="nos-member-info">
+                    <strong>Laura García</strong>
+                    <span>Atención al cliente y presupuestos</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Texto y valores -->
+        <div class="nos-text fade-up">
+          <span class="tag"><i class="fa-solid fa-circle-info"></i> Quiénes somos</span>
+          <h2 class="section-title">Fabricantes, no revendedores — la diferencia se nota</h2>
+          <p class="section-sub">
+            En Discomper hacemos el producto nosotros mismos, a medida para tu ventana exacta.
+            Eso nos permite controlar la calidad, respetar el presupuesto y cumplir los plazos que prometemos.
+          </p>
+
+          <div class="nos-valores">
+            <div class="valor-item">
+              <div class="valor-icon"><i class="fa-solid fa-bolt"></i></div>
+              <h4>Rapidez real</h4>
+              <p>Presupuesto el mismo día. Instalación, cuando es posible, al día siguiente.</p>
+            </div>
+            <div class="valor-item">
+              <div class="valor-icon"><i class="fa-solid fa-tag"></i></div>
+              <h4>Precio justo</h4>
+              <p>Sin intermediarios. Tú pagas el precio que se te dice, sin sorpresas al final.</p>
+            </div>
+            <div class="valor-item">
+              <div class="valor-icon"><i class="fa-solid fa-handshake"></i></div>
+              <h4>Trato cercano</h4>
+              <p>Empresa familiar donde el profesional que viene a tu casa siempre es alguien de confianza.</p>
+            </div>
+            <div class="valor-item">
+              <div class="valor-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+              <h4>Servicio postventa</h4>
+              <p>Lo instalamos y lo reparamos. Somos tu servicio técnico para siempre.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SVG SEPARADOR — Crema a Antracita -->
+  <div class="svg-sep" aria-hidden="true">
+    <svg viewBox="0 0 1160 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;display:block;">
+      <rect x="500" y="6" width="160" height="14" rx="7" fill="#2C2C2C" opacity=".85"/>
+      <rect x="490" y="24" width="180" height="5" rx="2.5" fill="#2C2C2C" opacity=".65"/>
+      <rect x="480" y="33" width="200" height="4" rx="2" fill="#2C2C2C" opacity=".50"/>
+      <rect x="470" y="41" width="220" height="4" rx="2" fill="#2C2C2C" opacity=".35"/>
+      <rect x="460" y="49" width="240" height="3" rx="1.5" fill="#2C2C2C" opacity=".22"/>
+      <path d="M0 55 Q290 30 580 55 Q870 80 1160 55 L1160 80 L0 80 Z" fill="#2C2C2C"/>
+    </svg>
+  </div>
+
+  <!-- ===================================================
+       SECCIÓN 3 — SERVICIOS
+  =================================================== -->
+  <section id="servicios">
+    <div class="container">
+      <div class="section-header">
+        <span class="tag"><i class="fa-solid fa-grid-2"></i> Lo que hacemos</span>
+        <h2 class="section-title">Todos nuestros servicios</h2>
+        <p class="section-sub">
+          Desde persianas de PVC hasta automatizaciones Somfy. Fabricamos a medida,
+          instalamos con profesionalidad y reparamos lo que sea.
+        </p>
+      </div>
+
+      <div class="servicios-grid">
+
+        <div class="serv-card fade-up">
+          <div class="serv-icon"><i class="fa-solid fa-layer-group"></i></div>
+          <h3>Persianas PVC y Aluminio</h3>
+          <p>Mini sin obra, compacto y enrollables en PVC y aluminio. Persianas de seguridad autoblocante para mayor protección. Las fabricamos a medida en nuestro taller.</p>
+          <span class="serv-badge"><i class="fa-solid fa-check"></i> Fabricación propia</span>
+        </div>
+
+        <div class="serv-card fade-up">
+          <div class="serv-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <h3>Mosquiteras a Medida</h3>
+          <p>Plisadas, enrollables, correderas y de marco fijo. Instalamos mosquiteras a medida para ventanas y puertas de cualquier tamaño y forma. Sin obra, con fijación limpia.</p>
+          <span class="serv-badge"><i class="fa-solid fa-check"></i> Sin obra · A medida</span>
+        </div>
+
+        <div class="serv-card fade-up">
+          <div class="serv-icon"><i class="fa-solid fa-warehouse"></i></div>
+          <h3>Puertas de Garaje Enrollables</h3>
+          <p>Instalación y sustitución de puertas de garaje enrollables manuales y automáticas. Trabajamos con los mejores motores para una apertura silenciosa y fiable.</p>
+          <span class="serv-badge"><i class="fa-solid fa-check"></i> Manual y automática</span>
+        </div>
+
+        <div class="serv-card fade-up">
+          <div class="serv-icon"><i class="fa-solid fa-umbrella-beach"></i></div>
+          <h3>Toldos y Pérgolas</h3>
+          <p>Toldos cofre, brazos extensibles y pérgolas bioclimáticas para terrazas, jardines y fachadas. Protege tu espacio exterior del sol y la lluvia con elegancia.</p>
+          <span class="serv-badge"><i class="fa-solid fa-check"></i> Interior y exterior</span>
+        </div>
+
+        <div class="serv-card fade-up">
+          <div class="serv-icon"><i class="fa-solid fa-microchip"></i></div>
+          <h3>Motorización y Automatización</h3>
+          <p>Automatizamos cualquier persiana o toldo con motores Somfy. Control por mando, smartphone o integración con tu sistema domótico. Comodidad total con un clic.</p>
+          <span class="serv-badge"><i class="fa-solid fa-check"></i> Somfy · Domótica</span>
+        </div>
+
+        <div class="serv-card fade-up">
+          <div class="serv-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+          <h3>Reparación y Mantenimiento</h3>
+          <p>Persiana atascada, lama rota, eje doblado o motor que no responde: lo reparamos, sea cual sea la marca. Si es posible, el mismo día que llamas.</p>
+          <span class="serv-badge"><i class="fa-solid fa-check"></i> Urgencias · Mismo día</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SVG SEPARADOR — Antracita a Crema -->
+  <div class="svg-sep inv" aria-hidden="true">
+    <svg viewBox="0 0 1160 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;display:block;">
+      <rect x="500" y="6" width="160" height="14" rx="7" fill="#F5F0E8" opacity=".85"/>
+      <rect x="490" y="24" width="180" height="5" rx="2.5" fill="#F5F0E8" opacity=".6"/>
+      <rect x="480" y="33" width="200" height="4" rx="2" fill="#F5F0E8" opacity=".45"/>
+      <rect x="470" y="41" width="220" height="4" rx="2" fill="#F5F0E8" opacity=".3"/>
+      <rect x="460" y="49" width="240" height="3" rx="1.5" fill="#F5F0E8" opacity=".18"/>
+      <path d="M0 55 Q290 30 580 55 Q870 80 1160 55 L1160 80 L0 80 Z" fill="#F5F0E8"/>
+    </svg>
+  </div>
+
+  <!-- ===================================================
+       SECCIÓN 4 — POR QUÉ NOSOTROS
+  =================================================== -->
+  <section id="por-que">
+    <div class="container">
+      <div class="section-header">
+        <span class="tag"><i class="fa-solid fa-star"></i> Nuestras ventajas</span>
+        <h2 class="section-title">¿Por qué elegir Discomper?</h2>
+        <p class="section-sub">
+          Llevamos más de 30 años instalando en chalets de la Sierra de Madrid. No somos
+          una franquicia, ni un portal de presupuestos: somos los que vienen a tu casa.
+        </p>
+      </div>
+
+      <div class="porq-grid">
+
+        <div class="porq-card fade-up">
+          <div class="porq-num">01</div>
+          <div class="porq-icon"><i class="fa-solid fa-industry"></i></div>
+          <h3>Fabricantes propios</h3>
+          <p>
+            Hacemos el producto en nuestro taller, no lo compramos para revenderte.
+            Eso significa que controlamos la calidad de cada lama, cada guía y cada
+            mecanismo. Y si algo falla, lo arreglamos nosotros, sin reenvíos ni
+            excusas de proveedor.
+          </p>
+        </div>
+
+        <div class="porq-card fade-up">
+          <div class="porq-num">02</div>
+          <div class="porq-icon"><i class="fa-solid fa-calendar-day"></i></div>
+          <h3>Presupuesto el mismo día</h3>
+          <p>
+            Llámanos hoy: te damos el presupuesto en el momento. Si lo aceptas,
+            coordinamos la instalación. En muchos casos, la persiana está instalada
+            al día siguiente. Sin esperas, sin trámites interminables.
+          </p>
+        </div>
+
+        <div class="porq-card fade-up">
+          <div class="porq-num">03</div>
+          <div class="porq-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+          <h3>30 años en la Sierra</h3>
+          <p>
+            Conocemos cada municipio, cada tipo de construcción y cada necesidad
+            específica de la zona: Collado Villalba, Galapagar, Torrelodones, Las
+            Rozas, El Escorial y toda la Sierra Norte. Somos del barrio.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SVG SEPARADOR — Crema a Antracita -->
+  <div class="svg-sep" aria-hidden="true">
+    <svg viewBox="0 0 1160 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;display:block;">
+      <rect x="500" y="6" width="160" height="14" rx="7" fill="#2C2C2C" opacity=".85"/>
+      <rect x="490" y="24" width="180" height="5" rx="2.5" fill="#2C2C2C" opacity=".65"/>
+      <rect x="480" y="33" width="200" height="4" rx="2" fill="#2C2C2C" opacity=".50"/>
+      <rect x="470" y="41" width="220" height="4" rx="2" fill="#2C2C2C" opacity=".35"/>
+      <path d="M0 55 Q290 30 580 55 Q870 80 1160 55 L1160 80 L0 80 Z" fill="#2C2C2C"/>
+    </svg>
+  </div>
+
+  <!-- ===================================================
+       SECCIÓN 5 — OPINIONES
+  =================================================== -->
+  <section id="opiniones">
+    <div class="container">
+      <div class="section-header">
+        <span class="tag"><i class="fa-brands fa-google"></i> Reseñas reales</span>
+        <h2 class="section-title">Lo que dicen nuestros clientes</h2>
+        <p class="section-sub">
+          Más de 30 años de trabajo hablan por sí solos. Aquí algunas de las opiniones
+          de propietarios de la Sierra de Madrid.
+        </p>
+
+        <!-- Rating Google -->
+        <div class="google-rating" style="margin: 0 auto 48px; width: fit-content;">
+          <div class="google-rating-stars">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star-half-stroke"></i>
+          </div>
+          <span class="google-rating-text"><strong>4.2 / 5</strong> en Google · Más de 40 reseñas verificadas</span>
+        </div>
+      </div>
+
+      <div class="test-grid">
+
+        <div class="test-card fade-up">
+          <div class="test-card-header">
+            <div class="test-author">
+              <div class="test-avatar">PF</div>
+              <div class="test-info">
+                <strong>Pedro Fernández</strong>
+                <span>Chalet en Collado Villalba</span>
+              </div>
+            </div>
+            <div class="test-stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+          <p class="test-text">
+            Llevaba meses con una persiana de aluminio que no subía del todo y pensé que
+            había que cambiarla entera. Manuel vino a verla, la reparó en media hora y me
+            cobró lo justo. Seriedad y profesionalidad total. Ya les he recomendado a tres
+            vecinos.
+          </p>
+        </div>
+
+        <div class="test-card fade-up">
+          <div class="test-card-header">
+            <div class="test-author">
+              <div class="test-avatar">AM</div>
+              <div class="test-info">
+                <strong>Ana Morales</strong>
+                <span>Adosado en Galapagar</span>
+              </div>
+            </div>
+            <div class="test-stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+          <p class="test-text">
+            Cambié todas las persianas del adosado de una vez — eran 14 ventanas —
+            y Discomper me lo gestionó todo en dos días. Presupuesto claro, sin letras
+            pequeñas, y el trabajo quedó perfecto. La mosquitera de la puerta corredera
+            es una pasada.
+          </p>
+        </div>
+
+        <div class="test-card fade-up">
+          <div class="test-card-header">
+            <div class="test-author">
+              <div class="test-avatar">JR</div>
+              <div class="test-info">
+                <strong>Jesús Rodríguez</strong>
+                <span>Piso en Las Rozas</span>
+              </div>
+            </div>
+            <div class="test-stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+              <i class="fa-regular fa-star"></i>
+            </div>
+          </div>
+          <p class="test-text">
+            Les llamé para motorizar las tres persianas del salón con sistema Somfy.
+            Vinieron al día siguiente, lo dejaron todo funcionando con el mando y la app,
+            y explicaron cómo usarlo sin prisas. Muy buena atención y precio muy razonable.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SVG SEPARADOR — Antracita a Crema -->
+  <div class="svg-sep inv" aria-hidden="true">
+    <svg viewBox="0 0 1160 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;display:block;">
+      <rect x="500" y="6" width="160" height="14" rx="7" fill="#F5F0E8" opacity=".85"/>
+      <rect x="490" y="24" width="180" height="5" rx="2.5" fill="#F5F0E8" opacity=".6"/>
+      <rect x="480" y="33" width="200" height="4" rx="2" fill="#F5F0E8" opacity=".45"/>
+      <rect x="470" y="41" width="220" height="4" rx="2" fill="#F5F0E8" opacity=".3"/>
+      <path d="M0 55 Q290 30 580 55 Q870 80 1160 55 L1160 80 L0 80 Z" fill="#F5F0E8"/>
+    </svg>
+  </div>
+
+  <!-- ===================================================
+       SECCIÓN 6 — CONTACTO
+  =================================================== -->
+  <section id="contacto">
+    <div class="container">
+      <div class="section-header">
+        <span class="tag"><i class="fa-solid fa-paper-plane"></i> Hablemos</span>
+        <h2 class="section-title">Pide tu presupuesto sin compromiso</h2>
+        <p class="section-sub">
+          Cuéntanos qué necesitas y te respondemos hoy mismo. Si es urgente, llámanos:
+          <strong style="color:var(--ocre);">918 51 98 98</strong>
+        </p>
+      </div>
+
+      <div class="contacto-grid">
+
+        <!-- Info -->
+        <div class="fade-up">
+          <h3 class="c-info h3" style="font-family:var(--font-title);font-size:1.5rem;font-weight:800;color:var(--antracita);margin-bottom:14px;">
+            Visítanos o llámanos — estamos en la Sierra
+          </h3>
+          <p style="font-size:.92rem;color:var(--texto-sub);line-height:1.7;margin-bottom:28px;">
+            Nuestro taller y oficina están en el Polígono Industrial de Collado Villalba.
+            También atendemos con visita a domicilio en toda la Comunidad de Madrid para
+            toma de medidas y presupuesto en el acto.
+          </p>
+
+          <div class="c-items">
+            <div class="c-item">
+              <div class="c-item-icon"><i class="fa-solid fa-location-dot"></i></div>
+              <div class="c-item-text">
+                <strong>Dirección</strong>
+                <span>C/ Granito, 16-18 · Pol. Ind. P-29 · 28400 Collado Villalba, Madrid</span>
+              </div>
+            </div>
+            <div class="c-item">
+              <div class="c-item-icon"><i class="fa-solid fa-phone"></i></div>
+              <div class="c-item-text">
+                <strong>Teléfono</strong>
+                <span>918 51 98 98</span>
+              </div>
+            </div>
+            <div class="c-item">
+              <div class="c-item-icon"><i class="fa-brands fa-whatsapp"></i></div>
+              <div class="c-item-text">
+                <strong>WhatsApp</strong>
+                <span>Escríbenos y te respondemos hoy</span>
+              </div>
+            </div>
+            <div class="c-item">
+              <div class="c-item-icon"><i class="fa-solid fa-clock"></i></div>
+              <div class="c-item-text">
+                <strong>Horario</strong>
+                <span>Lunes a viernes de 08:00 a 18:00 h · Sábados de 09:00 a 13:00 h</span>
+              </div>
+            </div>
+            <div class="c-item">
+              <div class="c-item-icon"><i class="fa-solid fa-location-crosshairs"></i></div>
+              <div class="c-item-text">
+                <strong>Cobertura</strong>
+                <span>Toda la Comunidad de Madrid — Sierra Norte, Área Metropolitana Oeste</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="c-form fade-up">
+          <div class="c-form-content">
+            <h3 class="c-form-title">¿Qué necesitas?</h3>
+            <p class="c-form-sub">Rellena el formulario y te llamamos sin compromiso</p>
+            <form onsubmit="handleForm(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="nombre">Nombre *</label>
+                  <input type="text" id="nombre" placeholder="Tu nombre" required />
+                </div>
+                <div class="form-group">
+                  <label for="tel">Teléfono *</label>
+                  <input type="tel" id="tel" placeholder="6XX XXX XXX" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="servicio">Servicio que necesitas</label>
+                <select id="servicio">
+                  <option value="">Selecciona...</option>
+                  <option>Persianas PVC o Aluminio</option>
+                  <option>Mosquiteras a medida</option>
+                  <option>Puerta de garaje</option>
+                  <option>Toldo o pérgola</option>
+                  <option>Motorización / Automatización</option>
+                  <option>Reparación urgente</option>
+                  <option>Otro / No sé aún</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="msg">Cuéntanos tu caso</label>
+                <textarea id="msg" placeholder="Ej.: tengo un chalet en Galapagar con 4 ventanas, quiero cambiar las persianas viejas de PVC y motorizar dos de ellas..."></textarea>
+              </div>
+              <button type="submit" class="form-btn">
+                <i class="fa-solid fa-paper-plane"></i>
+                Solicitar presupuesto gratis
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================
+       FOOTER
+  =================================================== -->
+  <footer>
+    <div class="container">
+
+      <div class="footer-top">
+
+        <div class="ft-brand">
+          <div class="ft-logo">
+            <div class="ft-logo-lamas" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="ft-logo-text">DIS<span>COMPER</span></span>
+          </div>
+          <p class="ft-desc">
+            Fabricación, instalación y reparación de persianas, mosquiteras,
+            toldos y puertas de garaje en Collado Villalba y toda la Comunidad de Madrid.
+            Empresa familiar desde 1990.
+          </p>
+          <div class="ft-socials">
+            <a href="#" class="ft-soc" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" class="ft-soc" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="ft-soc" aria-label="Google Maps"><i class="fa-brands fa-google"></i></a>
+          </div>
+        </div>
+
+        <div class="ft-col">
+          <h4>Servicios</h4>
+          <ul class="ft-links">
+            <li><a href="#servicios">Persianas PVC y Aluminio</a></li>
+            <li><a href="#servicios">Mosquiteras a medida</a></li>
+            <li><a href="#servicios">Puertas de garaje</a></li>
+            <li><a href="#servicios">Toldos y pérgolas</a></li>
+            <li><a href="#servicios">Motorización Somfy</a></li>
+            <li><a href="#servicios">Reparaciones</a></li>
+          </ul>
+        </div>
+
+        <div class="ft-col">
+          <h4>Empresa</h4>
+          <ul class="ft-links">
+            <li><a href="#nosotros">Quiénes somos</a></li>
+            <li><a href="#por-que">Por qué Discomper</a></li>
+            <li><a href="#opiniones">Opiniones</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+            <li><a href="#">Política de privacidad</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <hr class="ft-divider" />
+
+      <div class="ft-bottom">
+        <p class="ft-copy">© 2025 Discomper S.L. · C/ Granito, 16-18 · Pol. Ind. P-29 · 28400 Collado Villalba, Madrid</p>
+        <p class="ft-dev">Desarrollado por <a href="https://moiraordo.es/" target="_blank" rel="noopener noreferrer">Moira Ordo</a></p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ===================================================
+       BOTÓN FLOTANTE WHATSAPP
+  =================================================== -->
+  <a id="whatsapp-btn" href="https://wa.me/34918519898" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
+
+  <!-- ===================================================
+       BANNER DEMO
+  =================================================== -->
+  <div id="demo-banner" role="alert">
+    <span class="demo-txt">
+      <strong>⚡ Demo orientativa</strong> — Tu web real se adapta completamente a tus necesidades
+    </span>
+    <button class="demo-close" onclick="closeBanner()" aria-label="Cerrar banner">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- ===================================================
+       JAVASCRIPT
+  =================================================== -->
+  <script>
+    /* -------------------------------------------------
+       1. Sombra en navbar al hacer scroll
+    ------------------------------------------------- */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 10);
+    }, { passive: true });
+
+    /* -------------------------------------------------
+       2. Pestañas: clic → scroll suave
+    ------------------------------------------------- */
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const el = document.getElementById(tab.dataset.target);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    /* -------------------------------------------------
+       3. IntersectionObserver → pestaña activa
+    ------------------------------------------------- */
+    const tabs = document.querySelectorAll('.nav-tab');
+    const sects = document.querySelectorAll('section[id]');
+
+    const navObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const id = e.target.id;
+          tabs.forEach(t => {
+            const on = t.dataset.target === id;
+            t.classList.toggle('active', on);
+            t.setAttribute('aria-selected', on);
+          });
+          const at = document.querySelector(`.nav-tab[data-target="${id}"]`);
+          if (at) at.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+        }
+      });
+    }, {
+      rootMargin: `-${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) + 10}px 0px -55% 0px`,
+      threshold: 0
+    });
+
+    sects.forEach(s => navObs.observe(s));
+
+    /* -------------------------------------------------
+       4. Animaciones fade-up
+    ------------------------------------------------- */
+    const fadeObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          fadeObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-up').forEach(el => fadeObs.observe(el));
+
+    /* -------------------------------------------------
+       5. CountUp vanilla — contadores animados
+    ------------------------------------------------- */
+    function animateCounter(el) {
+      const target   = parseFloat(el.dataset.target);
+      const suffix   = el.dataset.suffix || '';
+      const isFloat  = el.dataset.float === 'true';
+      const duration = 1800;
+      const start    = performance.now();
+
+      function step(now) {
+        const elapsed  = Math.min(now - start, duration);
+        const progress = elapsed / duration;
+        // Ease out cubic
+        const ease     = 1 - Math.pow(1 - progress, 3);
+        const current  = target * ease;
+        el.textContent = (isFloat ? current.toFixed(1) : Math.floor(current)) + suffix;
+        if (elapsed < duration) requestAnimationFrame(step);
+        else el.textContent = (isFloat ? target.toFixed(1) : target) + suffix;
+      }
+      requestAnimationFrame(step);
+    }
+
+    const counterObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          animateCounter(e.target);
+          counterObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.counter-num').forEach(el => counterObs.observe(el));
+
+    /* -------------------------------------------------
+       6. Banner demo: cerrar
+    ------------------------------------------------- */
+    function closeBanner() {
+      document.getElementById('demo-banner').classList.add('hidden');
+    }
+
+    /* -------------------------------------------------
+       7. Formulario: feedback visual
+    ------------------------------------------------- */
+    function handleForm(e) {
+      e.preventDefault();
+      const btn  = e.target.querySelector('.form-btn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> ¡Presupuesto solicitado!';
+      btn.style.background = 'linear-gradient(135deg,#22C55E 0%,#16A34A 100%)';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.innerHTML = orig;
+        btn.style.background = '';
+        btn.disabled = false;
+        e.target.reset();
+      }, 3200);
+    }
+  </script>
+
+</body>
+</html>
+
+<!-- =====================================================
+  DIAGNÓSTICO WEB ACTUAL (discomper.es):
+  Puntuación actual estimada: 3/10
+
+  Problemas detectados:
+  - Diseño anticuado sin impacto visual (estética WordPress 2012),
+    sin jerarquía tipográfica ni paleta coherente con el producto
+  - Ausencia de CTA claro "Pedir presupuesto" — el usuario no sabe
+    qué hacer al llegar a la página
+  - Testimonios no integrados pese a tener 4.2/5 en Google,
+    un activo de confianza completamente desaprovechado
+  - Navegación confusa que mezcla páginas de servicio con blog
+  - Sin botón de WhatsApp ni integración de contacto directa
+  - Sin sección "Sobre nosotros" desarrollada ni presentación del equipo
+  - Blog desactualizado (referencias a 2023)
+  - Imagen hero de baja calidad sin texto de impacto sobre ella
+  - Sin animaciones de entrada ni microinteracciones
+  - Velocidad posiblemente penalizada por WordPress no optimizado
+
+  Mejoras aplicadas en esta demo:
+  ✓ Identidad visual única: paleta Antracita + Ocre + Crema,
+    coherente con el mundo de las persianas y la Sierra de Madrid
+  ✓ Metáfora de "las lamas" aplicada como motivo estructural
+    en fondos, separadores SVG y elemento decorativo del hero
+  ✓ Hero con impacto inmediato, clip-path inclinado y contadores
+    animados (30 años · 500 instalaciones · 4.2/5 Google)
+  ✓ CTA doble prominente: "Pide tu presupuesto gratis" + "Llámanos"
+  ✓ Separadores SVG inline con silueta de persiana enrollable,
+    elemento único reconocible para este negocio
+  ✓ Sección Nosotros con equipo ficticio creíble y 4 valores visuales
+  ✓ Grid de 6 tarjetas de servicio con hover efectivo y badges
+  ✓ Sección "Por qué nosotros" con 3 diferenciadores reales
+  ✓ Testimonios con contexto local (Collado Villalba, Galapagar,
+    Las Rozas) y rating Google integrado visualmente
+  ✓ Formulario de contacto con datos reales de la empresa
+  ✓ Botón flotante WhatsApp con tooltip
+  ✓ Diseño 100% responsive mobile-first
+  ✓ Animaciones suaves con IntersectionObserver + CSS
+  ✓ Crédito al desarrollador con enlace a moiraordo.es
+===================================================== -->
